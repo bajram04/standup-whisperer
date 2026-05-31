@@ -1,13 +1,11 @@
 import { Router } from "express";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import { GenerateStandupBody } from "@workspace/api-zod";
 
 const router = Router();
 
-// Initialize OpenAI client using the API key from environment secrets
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// Initialize Gemini client using the API key from environment secrets
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 // System prompt engineered to reliably extract standup info from messy notes
 const STANDUP_SYSTEM_PROMPT = `You are a professional standup assistant that transforms messy, unstructured work notes into clean standup updates.
@@ -57,20 +55,26 @@ router.post("/standup/generate", async (req, res) => {
   const { notes } = parseResult.data;
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      max_tokens: 1500,
-      messages: [
-        { role: "system", content: STANDUP_SYSTEM_PROMPT },
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: [
         {
           role: "user",
-          content: `Here are my work notes. Please transform them into a standup update:\n\n${notes}`,
+          parts: [
+            {
+              text: `Here are my work notes. Please transform them into a standup update:\n\n${notes}`,
+            },
+          ],
         },
       ],
-      response_format: { type: "json_object" },
+      config: {
+        systemInstruction: STANDUP_SYSTEM_PROMPT,
+        responseMimeType: "application/json",
+        maxOutputTokens: 8192,
+      },
     });
 
-    const raw = completion.choices[0]?.message?.content;
+    const raw = response.text;
     if (!raw) {
       res.status(500).json({ error: "No response from AI" });
       return;
