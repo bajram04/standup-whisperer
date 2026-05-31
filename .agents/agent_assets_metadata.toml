@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "y1_LOWmfE1K0VyC7PET0o"
+uri = "file://README.md"
+type = "text"
+title = "Standup Whisperer — README.md"
