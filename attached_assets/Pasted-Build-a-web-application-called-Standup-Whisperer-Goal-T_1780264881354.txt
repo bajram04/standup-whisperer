@@ -1,0 +1,110 @@
+Build a web application called "Standup Whisperer".
+
+Goal:
+Transform messy, chaotic work notes into professional standup updates while also helping users communicate progress more effectively.
+
+Core Requirements (must implement):
+
+* User can paste messy notes into a large text area.
+* User clicks a button labeled "Generate Standup".
+* An LLM processes the notes and produces a consistent standup format.
+* The application must work even when the notes are incomplete, disorganized, or poorly written.
+* Responsive web UI.
+* Graceful error handling.
+* Loading state while AI is generating.
+* Clean, modern, professional design.
+* Beginner-friendly code with clear comments.
+
+Required Standup Output Format:
+
+Yesterday:
+
+* item
+
+Today:
+
+* item
+
+Blockers:
+
+* item
+
+If no blockers exist, display:
+
+* None
+
+Unique Features:
+
+1. AI Insights Panel
+   After generating the standup, display:
+
+* Main Focus Area
+* Potential Risks
+* Suggested Next Priority
+
+2. Manager Summary
+   Generate a concise executive-style summary in 1-2 sentences that a manager could quickly read.
+
+Example:
+"Work focused primarily on checkout development and bug fixing. Progress is currently limited by database access."
+
+3. Blocker Detection
+   Identify blockers even when the user does not explicitly label them as blockers.
+
+Examples:
+
+* Waiting for approval
+* Waiting for access
+* Environment unavailable
+* Dependency on another team
+
+4. Confidence Indicators
+   Show confidence levels for extracted information:
+
+* High Confidence
+* Medium Confidence
+* Low Confidence
+
+This helps users understand when the AI may be making assumptions.
+
+5. Copy Buttons
+   Allow one-click copying for:
+
+* Standup
+* Manager Summary
+
+6. Example Notes Button
+   Provide sample messy notes so users can quickly test the application.
+
+User Experience:
+
+* Attractive dashboard layout.
+* Clear section cards.
+* Smooth loading animation.
+* Friendly empty state.
+* Friendly error state.
+* Mobile-friendly.
+
+Technical Requirements:
+
+* Node.js backend.
+* Express server.
+* HTML/CSS/JavaScript frontend.
+* OpenAI integration using environment variables.
+* API key stored securely in environment secrets.
+* Clean project structure.
+
+README Requirements:
+
+Generate a professional README containing:
+
+* Project overview
+* Features
+* Installation instructions
+* Environment variable setup
+* How to run locally
+* Future improvements section
+* Prompt engineering section documenting the final prompt used and earlier prompt attempts
+
+Important:
+This should feel like a real workplace productivity tool, not just a text formatter. Focus on clarity, reliability, and thoughtful user experience.
