@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: standup
+    description: Standup generation operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,52 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /standup/generate:
+    post:
+      operationId: generateStandup
+      tags: [standup]
+      summary: Generate standup from notes
+      description: Takes messy work notes and returns a structured standup update with AI insights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StandupInput"
+      responses:
+        "200":
+          description: Generated standup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandupResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /standup/examples:
+    get:
+      operationId: getExampleNotes
+      tags: [standup]
+      summary: Get example messy notes
+      description: Returns sample messy work notes for testing the application
+      responses:
+        "200":
+          description: List of example note sets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExampleNote"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +81,81 @@ components:
           type: string
       required:
         - status
-
+    StandupInput:
+      type: object
+      required:
+        - notes
+      properties:
+        notes:
+          type: string
+          minLength: 1
+          description: Raw messy work notes to transform into a standup
+    StandupItem:
+      type: object
+      required:
+        - text
+        - confidence
+      properties:
+        text:
+          type: string
+        confidence:
+          type: string
+          enum: [high, medium, low]
+    StandupResult:
+      type: object
+      required:
+        - yesterday
+        - today
+        - blockers
+        - managerSummary
+        - insights
+      properties:
+        yesterday:
+          type: array
+          items:
+            $ref: "#/components/schemas/StandupItem"
+        today:
+          type: array
+          items:
+            $ref: "#/components/schemas/StandupItem"
+        blockers:
+          type: array
+          items:
+            $ref: "#/components/schemas/StandupItem"
+        managerSummary:
+          type: string
+          description: Concise executive-style summary in 1-2 sentences
+        insights:
+          $ref: "#/components/schemas/AiInsights"
+    AiInsights:
+      type: object
+      required:
+        - mainFocus
+        - potentialRisks
+        - suggestedNextPriority
+      properties:
+        mainFocus:
+          type: string
+        potentialRisks:
+          type: array
+          items:
+            type: string
+        suggestedNextPriority:
+          type: string
+    ExampleNote:
+      type: object
+      required:
+        - title
+        - notes
+      properties:
+        title:
+          type: string
+        notes:
+          type: string
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
